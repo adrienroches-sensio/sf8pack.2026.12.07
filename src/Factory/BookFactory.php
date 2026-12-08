@@ -4,6 +4,7 @@ namespace App\Factory;
 
 use App\Entity\Book;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
+use function rtrim;
 
 /**
  * @extends PersistentObjectFactory<Book>
@@ -34,13 +35,13 @@ final class BookFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
+            'title' => rtrim(self::faker()->sentence(random_int(2, 5)), '.'),
+            'isbn' => self::faker()->unique()->isbn13(),
+            'summary' => self::faker()->sentences(6, true),
+            'publicationDate' => self::faker()->optional()->passthrough(\DateTimeImmutable::createFromMutable(self::faker()->dateTimeThisDecade())),
             'available' => self::faker()->boolean(),
-            'coverUrl' => self::faker()->optional()->text(255),
-            'isbn' => self::faker()->text(13),
-            'language' => self::faker()->text(2),
-            'publicationDate' => self::faker()->optional()->passthrough(\DateTimeImmutable::createFromMutable(self::faker()->dateTime())),
-            'summary' => self::faker()->optional()->text(),
-            'title' => self::faker()->text(255),
+            'language' => self::faker()->languageCode(),
+            'coverUrl' => self::faker()->imageUrl(),
         ];
     }
 

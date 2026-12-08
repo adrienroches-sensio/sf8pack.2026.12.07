@@ -41,5 +41,7 @@ final class LibraryCatalogStory extends Story
 
             return $bookData;
         });
+
+        BookFactory::createMany(500);
     }
 }
