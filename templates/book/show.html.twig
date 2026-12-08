@@ -9,7 +9,9 @@
         <span>{# {{ book.author }} #}##AUTHOR##</span>
         <span>{{ book.language }}</span>
         <span>{{ book.publicationDate|date('Y') }}</span>
-        <span class="genre-badge">{# {{ book.genre|upper }} #}##GENRE##</span>
+        {% for genre in book.genres %}
+            <span class="genre-badge">{{ genre.name|upper }}</span>
+        {% endfor %}
     </div>
 
     <hr>

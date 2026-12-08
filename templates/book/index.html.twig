@@ -14,7 +14,7 @@
                     </a>
                 </h2>
                 <p>{# {{ book.author }} #}##AUTHOR## &mdash; {{ book.publicationDate|date('Y') }}</p>
-                <p><em>{# {{ book.genre }} #}##GENRE##</em></p>
+                <p><em>{{ book.genres|map(genre => genre.name)|join(', ') }}</em></p>
             </div>
         {% endfor %}
     </div>
