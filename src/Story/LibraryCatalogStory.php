@@ -3,6 +3,7 @@
 namespace App\Story;
 
 use App\Factory\BookFactory;
+use App\Factory\GenreFactory;
 use DateTimeImmutable;
 use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
@@ -15,6 +16,8 @@ final class LibraryCatalogStory extends Story
 {
     public function build(): void
     {
+        GenreFactory::createDefinedSet();
+
         /**
          * @var list<array{
          *     'title': non-empty-string,
@@ -34,10 +37,17 @@ final class LibraryCatalogStory extends Story
             $bookIndex = $i - 1;
             $bookData = $booksData[$bookIndex];
 
+            $genres = [];
+            foreach ($bookData['genres'] as $genreName) {
+                $genres[] = GenreFactory::findOrCreate(['name' => $genreName]);
+            }
+
             unset(
                 $bookData['author'],
                 $bookData['genres'],
             );
+
+            $bookData['genres'] = $genres;
 
             return $bookData;
         });

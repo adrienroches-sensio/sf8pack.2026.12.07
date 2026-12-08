@@ -10,6 +10,14 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  */
 final class GenreFactory extends PersistentObjectFactory
 {
+    private const GENRES = [
+        'Fantasy',
+        'Young Adult',
+        'Gothic',
+        'Science Fiction',
+        'Horror',
+    ];
+
     /**
      * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
      *
@@ -26,6 +34,19 @@ final class GenreFactory extends PersistentObjectFactory
     }
 
     /**
+     * @return list<Genre>
+     */
+    public static function createDefinedSet(): array
+    {
+        $genres = [];
+        foreach (self::GENRES as $genreName) {
+            $genres[] = self::findOrCreate(['name' => $genreName]);
+        }
+
+        return $genres;
+    }
+
+    /**
      * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#model-factories
      *
      * @todo add your default values here
@@ -34,7 +55,7 @@ final class GenreFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'name' => self::faker()->text(100),
+            'name' => self::faker()->unique()->word(),
         ];
     }
 
