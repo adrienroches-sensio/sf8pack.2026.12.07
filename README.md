@@ -1,0 +1,12 @@
+SFPack - 2026.12.07
+===================
+
+# Install
+
+```shell
+$ git clone https://github.com/adrienroches-sensio/sf8pack.2026.12.07.git
+$ cd "./sf8pack.2026.12.07"
+$ symfony composer install
+$ symfony console doctrine:migration:migrate --no-interaction --allow-no-migration
+$ symfony serve
+```
