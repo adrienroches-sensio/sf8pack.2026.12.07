@@ -9,12 +9,12 @@
         {% for book in books %}
             <div class="book-card">
                 <h2>
-                    <a href="{{ path('app_book_show', {slug: book.slug}) }}">
-                        {{ book.title }}
+                    <a href="{{ path('app_book_show', {id: book.id}) }}">
+                        [{{ book.language }}] {{ book.title }}
                     </a>
                 </h2>
-                <p>{{ book.author }} &mdash; {{ book.year }}</p>
-                <p><em>{{ book.genre }}</em></p>
+                <p>{# {{ book.author }} #}##AUTHOR## &mdash; {{ book.publicationDate|date('Y') }}</p>
+                <p><em>{# {{ book.genre }} #}##GENRE##</em></p>
             </div>
         {% endfor %}
     </div>
