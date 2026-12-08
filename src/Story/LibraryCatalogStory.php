@@ -10,6 +10,7 @@ use Zenstruck\Foundry\Story;
 use function array_values;
 use function count;
 use function dirname;
+use function random_int;
 
 #[AsFixture('catalog')]
 final class LibraryCatalogStory extends Story
@@ -52,6 +53,19 @@ final class LibraryCatalogStory extends Story
             return $bookData;
         });
 
-        BookFactory::createMany(500);
+        BookFactory::createMany(500, static function(): array {
+            $totalGenre = random_int(0, 3);
+
+            if ($totalGenre === 0) {
+                return [];
+            }
+
+            $genres = [];
+            for($i = 0; $i < $totalGenre; $i++) {
+                $genres[] = GenreFactory::random();
+            }
+
+            return ['genres' => $genres];
+        });
     }
 }
