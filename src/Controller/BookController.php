@@ -43,14 +43,4 @@ final class BookController extends AbstractController
             'book' => $book,
         ]);
     }
-
-    #[Route(
-        path: '/books/new',
-        name: 'app_book_new',
-        methods: ['GET'],
-    )]
-    public function new(): Response
-    {
-        return new Response('new');
-    }
 }
