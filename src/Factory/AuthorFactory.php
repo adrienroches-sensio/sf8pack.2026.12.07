@@ -35,7 +35,7 @@ final class AuthorFactory extends PersistentObjectFactory
     {
         return [
             'biography' => self::faker()->optional()->text(),
-            'name' => self::faker()->text(255),
+            'name' => self::faker()->name(),
         ];
     }
 

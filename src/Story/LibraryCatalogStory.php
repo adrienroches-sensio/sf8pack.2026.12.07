@@ -2,11 +2,14 @@
 
 namespace App\Story;
 
+use App\Entity\Genre;
+use App\Factory\AuthorFactory;
 use App\Factory\BookFactory;
 use App\Factory\GenreFactory;
 use DateTimeImmutable;
 use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
+use function array_map;
 use function array_values;
 use function count;
 use function dirname;
@@ -38,10 +41,12 @@ final class LibraryCatalogStory extends Story
             $bookIndex = $i - 1;
             $bookData = $booksData[$bookIndex];
 
-            $genres = [];
-            foreach ($bookData['genres'] as $genreName) {
-                $genres[] = GenreFactory::findOrCreate(['name' => $genreName]);
-            }
+            $genres = array_map(
+                static fn (string $genreName): Genre => GenreFactory::findOrCreate(['name' => $genreName]),
+                $bookData['genres']
+            );
+
+            $authors = [AuthorFactory::findOrCreate(['name' => $bookData['author']])];
 
             unset(
                 $bookData['author'],
@@ -49,23 +54,39 @@ final class LibraryCatalogStory extends Story
             );
 
             $bookData['genres'] = $genres;
+            $bookData['authors'] = $authors;
 
             return $bookData;
         });
 
+        GenreFactory::createMany(15);
+        AuthorFactory::createMany(15);
         BookFactory::createMany(500, static function(): array {
+            $data = [];
+
             $totalGenre = random_int(0, 3);
 
-            if ($totalGenre === 0) {
-                return [];
+            if ($totalGenre !== 0) {
+                $genres = [];
+                for ($i = 0; $i < $totalGenre; $i++) {
+                    $genres[] = GenreFactory::random();
+                }
+
+                $data['genres'] = $genres;
             }
 
-            $genres = [];
-            for($i = 0; $i < $totalGenre; $i++) {
-                $genres[] = GenreFactory::random();
+            $totalAuthor = random_int(1, 2);
+
+            if ($totalAuthor !== 0) {
+                $authors = [];
+                for ($i = 0; $i < $totalAuthor; $i++) {
+                    $authors[] = AuthorFactory::random();
+                }
+
+                $data['authors'] = $authors;
             }
 
-            return ['genres' => $genres];
+            return $data;
         });
     }
 }
