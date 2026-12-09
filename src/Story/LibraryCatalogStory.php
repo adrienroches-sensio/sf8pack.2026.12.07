@@ -6,6 +6,7 @@ use App\Entity\Genre;
 use App\Factory\AuthorFactory;
 use App\Factory\BookFactory;
 use App\Factory\GenreFactory;
+use App\Factory\UserFactory;
 use DateTimeImmutable;
 use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
@@ -20,6 +21,9 @@ final class LibraryCatalogStory extends Story
 {
     public function build(): void
     {
+        UserFactory::createUser();
+        UserFactory::createAdmin();
+
         GenreFactory::createDefinedSet();
 
         /**
@@ -59,6 +63,7 @@ final class LibraryCatalogStory extends Story
             return $bookData;
         });
 
+        UserFactory::createMany(10);
         GenreFactory::createMany(15);
         AuthorFactory::createMany(15);
         BookFactory::createMany(500, static function(): array {
