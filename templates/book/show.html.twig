@@ -8,15 +8,25 @@
     <div class="book-meta">
         <span>{{ book.authors|map(author => author.name)|join(', ') }}</span>
         <span>{{ book.language }}</span>
-        <span>{{ book.publicationDate|date('Y') }}</span>
+
+        {% if book.publicationDate %}
+            <span>{{ book.publicationDate|date('Y') }}</span>
+        {% endif %}
+
         {% for genre in book.genres %}
             <span class="genre-badge">{{ genre.name|upper }}</span>
         {% endfor %}
     </div>
+
+    {% if book.coverUrl %}<img src="{{ book.coverUrl }}" alt="{{ book.title }}">{% endif %}
 
     <hr>
 
     <p>{{ book.summary }}</p>
 
     <a href="{{ path('app_book_index') }}" class="btn btn-outline-secondary">← Back to all books</a>
+
+    <a href="{{ path('admin_book_edit', {id: book.id}) }}" class="btn btn-outline-secondary">
+        Edit
+    </a>
 {% endblock body %}

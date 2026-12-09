@@ -15,6 +15,9 @@
                 </h2>
                 <p>{{ book.authors|map(author => author.name)|join(', ') }} &mdash; {{ book.publicationDate|date('Y') }}</p>
                 <p><em>{{ book.genres|map(genre => genre.name)|join(', ') }}</em></p>
+                <a href="{{ path('admin_book_edit', {id: book.id}) }}" class="btn btn-outline-secondary">
+                    Edit
+                </a>
             </div>
         {% endfor %}
     </div>
