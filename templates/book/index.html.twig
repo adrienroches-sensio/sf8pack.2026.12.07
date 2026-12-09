@@ -13,7 +13,7 @@
                         [{{ book.language }}] {{ book.title }}
                     </a>
                 </h2>
-                <p>{# {{ book.author }} #}##AUTHOR## &mdash; {{ book.publicationDate|date('Y') }}</p>
+                <p>{{ book.authors|map(author => author.name)|join(', ') }} &mdash; {{ book.publicationDate|date('Y') }}</p>
                 <p><em>{{ book.genres|map(genre => genre.name)|join(', ') }}</em></p>
             </div>
         {% endfor %}
