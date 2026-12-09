@@ -26,7 +26,14 @@ class BookRepository extends ServiceEntityRepository
      */
     public function listAll(): array
     {
-        return $this->findAll();
+        $qb = $this->createQueryBuilder('book');
+
+        $qb
+            ->leftJoin('book.genres', 'genres')
+            ->addSelect('genres')
+        ;
+
+        return $qb->getQuery()->getResult();
     }
 //    /**
 //     * @return Book[] Returns an array of Book objects
