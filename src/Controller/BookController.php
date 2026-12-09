@@ -35,7 +35,7 @@ final class BookController extends AbstractController
         methods: ['GET'],
         priority: -1,
     )]
-    public function show(BookRepository $bookRepository, string $id): Response
+    public function show(BookRepository $bookRepository, int $id): Response
     {
         $book = $bookRepository->getById($id);
 

@@ -16,7 +16,7 @@ class BookRepository extends ServiceEntityRepository
         parent::__construct($registry, Book::class);
     }
 
-    public function getById(string $id): Book
+    public function getById(int $id): Book
     {
         return $this->find($id);
     }

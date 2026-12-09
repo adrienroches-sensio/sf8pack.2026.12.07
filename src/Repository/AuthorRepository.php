@@ -16,6 +16,26 @@ class AuthorRepository extends ServiceEntityRepository
         parent::__construct($registry, Author::class);
     }
 
+    public function getById(int $id): Author
+    {
+        return $this->find($id);
+    }
+
+    /**
+     * @return list<Author>
+     */
+    public function listAll(): array
+    {
+        $qb = $this->createQueryBuilder('author');
+
+        $qb
+            ->leftJoin('author.books', 'books')
+            ->addSelect('books')
+        ;
+
+        return $qb->getQuery()->getResult();
+    }
+
 //    /**
 //     * @return Author[] Returns an array of Author objects
 //     */
