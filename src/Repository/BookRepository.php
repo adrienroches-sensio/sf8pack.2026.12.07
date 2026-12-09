@@ -31,6 +31,8 @@ class BookRepository extends ServiceEntityRepository
         $qb
             ->leftJoin('book.genres', 'genres')
             ->addSelect('genres')
+            ->leftJoin('book.authors', 'authors')
+            ->addSelect('authors')
         ;
 
         return $qb->getQuery()->getResult();
