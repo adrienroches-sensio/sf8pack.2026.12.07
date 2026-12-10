@@ -5,6 +5,7 @@ namespace App\Factory;
 use App\Entity\User;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
+use function random_int;
 
 /**
  * @extends PersistentObjectFactory<User>
@@ -27,11 +28,38 @@ final class UserFactory extends PersistentObjectFactory
         return User::class;
     }
 
-    public static function createUser(): User
+    public static function createReader(): User
     {
         return self::createOne([
-            'username' => 'user',
-            'password' => 'user',
+            'username' => 'reader',
+            'password' => 'reader',
+        ]);
+    }
+
+    public static function createWebmaster(): User
+    {
+        return self::createOne([
+            'username' => 'webmaster',
+            'password' => 'webmaster',
+            'roles' => ['ROLE_WEBMASTER'],
+        ]);
+    }
+
+    public static function createLibrarian(): User
+    {
+        return self::createOne([
+            'username' => 'librarian',
+            'password' => 'librarian',
+            'roles' => ['ROLE_LIBRARIAN'],
+        ]);
+    }
+
+    public static function createManager(): User
+    {
+        return self::createOne([
+            'username' => 'manager',
+            'password' => 'manager',
+            'roles' => ['ROLE_MANAGER'],
         ]);
     }
 
@@ -54,7 +82,13 @@ final class UserFactory extends PersistentObjectFactory
     {
         return [
             'password' => self::faker()->password(10),
-            'roles' => [],
+            'roles' => self::faker()->randomElements([
+                'ROLE_USER',
+                'ROLE_WEBMASTER',
+                'ROLE_LIBRARIAN',
+                'ROLE_MANAGER',
+                'ROLE_ADMIN',
+            ], count: random_int(0, 2)),
             'username' => self::faker()->userName(),
         ];
     }

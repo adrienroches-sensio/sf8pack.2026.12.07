@@ -21,7 +21,10 @@ final class LibraryCatalogStory extends Story
 {
     public function build(): void
     {
-        UserFactory::createUser();
+        UserFactory::createReader();
+        UserFactory::createWebmaster();
+        UserFactory::createLibrarian();
+        UserFactory::createManager();
         UserFactory::createAdmin();
 
         GenreFactory::createDefinedSet();
