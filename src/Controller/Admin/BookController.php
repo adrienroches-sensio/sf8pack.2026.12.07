@@ -48,7 +48,7 @@ final class BookController extends AbstractController
         $book ??= new Book();
 
         $isCreate === true
-            ? $this->denyAccessUnlessGranted('ROLE_LIBRARIAN')
+            ? $this->denyAccessUnlessGranted(BookPermission::CREATE)
             : $this->denyAccessUnlessGranted(BookPermission::EDIT_DETAILS, $book)
         ;
 
