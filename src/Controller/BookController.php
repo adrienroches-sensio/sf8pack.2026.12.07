@@ -6,9 +6,13 @@ namespace App\Controller;
 
 use App\Form\BookSearchType;
 use App\Repository\BookRepository;
+use App\Search\Book\BookSearch;
+use App\Search\Book\BookSearchCriteria;
+use App\Search\Book\BookSearchSortable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 
@@ -19,18 +23,24 @@ final class BookController extends AbstractController
         name: 'app_book_index',
         methods: ['GET'],
     )]
-    public function index(Request $request, BookRepository $bookRepository): Response
-    {
-        $form = $this->createForm(BookSearchType::class);
+    public function index(
+        Request $request,
+        BookRepository $bookRepository,
+
+        #[MapQueryString] BookSearchSortable $bookSearchSortable = new BookSearchSortable(),
+    ): Response {
+        $bookSearchCriteria = new BookSearchCriteria();
+
+        $form = $this->createForm(BookSearchType::class, $bookSearchCriteria);
         $form->handleRequest($request);
 
-        $criteria = $form->isSubmitted() && $form->isValid() ? $form->getData() : [];
-
-        $books = $bookRepository->search($criteria);
+        $bookSearch = new BookSearch($bookSearchCriteria, $bookSearchSortable);
+        $books = $bookRepository->search($bookSearch);
 
         return $this->render('book/index.html.twig', [
             'books' => $books,
             'search_form' => $form,
+            'book_sortable' => $bookSearchSortable,
         ]);
     }
 

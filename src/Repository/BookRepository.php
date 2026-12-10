@@ -3,6 +3,8 @@
 namespace App\Repository;
 
 use App\Entity\Book;
+use App\Search\Book\BookSearch;
+use App\Search\Book\BookSortableColumn;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -40,43 +42,57 @@ class BookRepository extends ServiceEntityRepository
     }
 
     /**
-     * @param array{
-     *     "q"?: string,
-     *     "author"?: string,
-     *     "available"?: bool,
-     * } $criteria
-     *
      * @return list<Book>
      */
-    public function search(array $criteria): array
+    public function search(BookSearch $search): array
     {
         $qb = $this->createQueryBuilder('book');
 
-        if (array_key_exists('q', $criteria) === true) {
+        $qb = $qb
+            ->innerJoin('book.authors', 'author')
+            ->addSelect('author')
+        ;
+
+        if ($search->criteria->q !== null) {
             $qb = $qb
                 ->andWhere($qb->expr()->like('book.title', ':q'))
-                ->setParameter('q', "%{$criteria['q']}%")
+                ->setParameter('q', "%{$search->criteria->q}%")
             ;
         }
 
-        if (array_key_exists('author', $criteria) === true) {
+        if ($search->criteria->author !== null) {
             $qb = $qb
-                ->innerJoin('book.authors', 'author')
                 ->andWhere($qb->expr()->like('author.name', ':author'))
-                ->setParameter('author', "%{$criteria['author']}%")
+                ->setParameter('author', "%{$search->criteria->author}%")
             ;
         }
 
-        if (array_key_exists('available', $criteria) === true && $criteria['available'] !== null) {
+        if ($search->criteria->genre !== null) {
+            $qb = $qb
+                ->innerJoin('book.genres', 'genre')
+                ->andWhere($qb->expr()->like('genre.name', ':genre'))
+                ->setParameter('genre', "%{$search->criteria->genre}%")
+            ;
+        }
+
+        if ($search->criteria->available !== null) {
             $qb = $qb
                 ->andWhere($qb->expr()->eq('book.available', ':available'))
-                ->setParameter('available', $criteria['available'])
+                ->setParameter('available', $search->criteria->available)
             ;
         }
 
-        $qb = $qb
-            ->orderBy('book.title', SortDirection::Ascending)
-        ;
+        if ($search->sort->sort !== null) {
+            $queryColumn = match($search->sort->sort) {
+                BookSortableColumn::Title => 'book.title',
+                BookSortableColumn::PublicationDate => 'book.publicationDate',
+                BookSortableColumn::Author => 'author.name',
+            };
+
+            $qb = $qb
+                ->orderBy($queryColumn, $search->sort->direction)
+            ;
+        }
 
         return $qb->getQuery()->getResult();
     }

@@ -9,4 +9,13 @@ enum BookSortableColumn: string
     case Title = 'title';
     case Author = 'author';
     case PublicationDate = 'publicationDate';
+
+    public function label(): string
+    {
+        return match($this) {
+            self::Title => 'Title',
+            self::Author => 'Author',
+            self::PublicationDate => 'Published',
+        };
+    }
 }

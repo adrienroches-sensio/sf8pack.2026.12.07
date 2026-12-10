@@ -16,6 +16,14 @@ class GenreRepository extends ServiceEntityRepository
         parent::__construct($registry, Genre::class);
     }
 
+    /**
+     * @return list<Genre>
+     */
+    public function listAll(): array
+    {
+        return $this->findAll();
+    }
+
 //    /**
 //     * @return Genre[] Returns an array of Genre objects
 //     */
@@ -29,8 +37,8 @@ class GenreRepository extends ServiceEntityRepository
 //            ->getQuery()
 //            ->getResult()
 //        ;
-//    }
 
+//    }
 //    public function findOneBySomeField($value): ?Genre
 //    {
 //        return $this->createQueryBuilder('g')
