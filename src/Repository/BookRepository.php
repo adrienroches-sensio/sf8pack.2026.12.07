@@ -6,6 +6,9 @@ use App\Entity\Book;
 use App\Search\Book\BookSearch;
 use App\Search\Book\BookSortableColumn;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
+use Doctrine\ORM\Tools\Pagination\WindowPage;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -13,6 +16,8 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class BookRepository extends ServiceEntityRepository
 {
+    public const int BOOK_PER_PAGE = 10;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Book::class);
@@ -41,9 +46,9 @@ class BookRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return list<Book>
+     * @return WindowPage<Book>
      */
-    public function search(BookSearch $search): array
+    public function search(BookSearch $search, int $pageNumber = 1, int $pageSize = self::BOOK_PER_PAGE): WindowPage
     {
         $qb = $this->createQueryBuilder('book');
 
@@ -94,7 +99,9 @@ class BookRepository extends ServiceEntityRepository
             ;
         }
 
-        return $qb->getQuery()->getResult();
+        $paginator = new OffsetPaginator();
+
+        return $paginator->paginate($qb, Window::fromPageNumberAndSize($pageNumber, $pageSize));
     }
 
 //    /**

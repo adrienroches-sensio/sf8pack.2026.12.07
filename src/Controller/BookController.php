@@ -11,9 +11,12 @@ use App\Search\Book\BookSearchSortable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use function clamp;
+use const PHP_INT_MAX;
 
 final class BookController extends AbstractController
 {
@@ -26,7 +29,11 @@ final class BookController extends AbstractController
         Request $request,
         BookRepository $bookRepository,
 
-        #[MapQueryString] BookSearchSortable $bookSearchSortable = new BookSearchSortable(),
+        #[MapQueryString]
+        BookSearchSortable $bookSearchSortable = new BookSearchSortable(),
+
+        #[MapQueryParameter]
+        int $page = 1,
     ): Response {
         $bookSearchCriteria = new BookSearchCriteria();
 
@@ -34,12 +41,15 @@ final class BookController extends AbstractController
         $form->handleRequest($request);
 
         $bookSearch = new BookSearch($bookSearchCriteria, $bookSearchSortable);
-        $books = $bookRepository->search($bookSearch);
+
+        $page = clamp($page, 1, PHP_INT_MAX);
+        $books = $bookRepository->search($bookSearch, pageNumber: $page);
 
         return $this->render('book/index.html.twig', [
             'books' => $books,
             'search_form' => $form,
             'book_sortable' => $bookSearchSortable,
+            'book_paginate_page' => $page,
         ]);
     }
 

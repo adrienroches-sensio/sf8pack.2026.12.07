@@ -52,6 +52,19 @@
                         {% endif %}
                     </div>
                 {% endfor %}
+                <nav class="pagination">
+                    {% set book_paginate_last_page = books.pageCount %}
+
+                    {% if book_paginate_page > 1 %}
+                        <a href="{{ path(app.current_route, app.request.query.all|merge({page: book_paginate_page - 1})) }}">← Prev</a>
+                    {% endif %}
+
+                    <span>Page {{ book_paginate_page }} of {{ book_paginate_last_page }}</span>
+
+                    {% if book_paginate_page < book_paginate_last_page %}
+                        <a href="{{ path(app.current_route, app.request.query.all|merge({page: book_paginate_page + 1})) }}">Next →</a>
+                    {% endif %}
+                </nav>
             </div>
         </section>
     </div>
