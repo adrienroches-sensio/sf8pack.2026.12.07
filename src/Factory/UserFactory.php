@@ -33,6 +33,7 @@ final class UserFactory extends PersistentObjectFactory
         return self::createOne([
             'username' => 'reader',
             'password' => 'reader',
+            'roles' => [],
         ]);
     }
 
