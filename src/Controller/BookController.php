@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Form\BookSearchType;
 use App\Repository\BookRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -17,12 +19,18 @@ final class BookController extends AbstractController
         name: 'app_book_index',
         methods: ['GET'],
     )]
-    public function index(BookRepository $bookRepository): Response
+    public function index(Request $request, BookRepository $bookRepository): Response
     {
-        $books = $bookRepository->listAll();
+        $form = $this->createForm(BookSearchType::class);
+        $form->handleRequest($request);
+
+        $criteria = $form->isSubmitted() && $form->isValid() ? $form->getData() : [];
+
+        $books = $bookRepository->search($criteria);
 
         return $this->render('book/index.html.twig', [
             'books' => $books,
+            'search_form' => $form,
         ]);
     }
 
