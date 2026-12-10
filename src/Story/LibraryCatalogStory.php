@@ -62,6 +62,7 @@ final class LibraryCatalogStory extends Story
 
             $bookData['genres'] = $genres;
             $bookData['authors'] = $authors;
+            $bookData['addedBy'] = $i % 3 === 0 ? UserFactory::find(['username' => 'reader']) : UserFactory::find(['username' => 'librarian']);
 
             return $bookData;
         });
@@ -93,6 +94,8 @@ final class LibraryCatalogStory extends Story
 
                 $data['authors'] = $authors;
             }
+
+            $data['addedBy'] = UserFactory::random();
 
             return $data;
         });

@@ -42,6 +42,7 @@ final class BookFactory extends PersistentObjectFactory
             'available' => self::faker()->boolean(),
             'language' => self::faker()->languageCode(),
             'coverUrl' => self::faker()->imageUrl(),
+            'addedBy' => null,
         ];
     }
 
