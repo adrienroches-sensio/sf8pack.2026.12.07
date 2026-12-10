@@ -7,7 +7,6 @@ use App\Search\Book\BookSearch;
 use App\Search\Book\BookSortableColumn;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<Book>
@@ -49,6 +48,8 @@ class BookRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('book');
 
         $qb = $qb
+            ->leftJoin('book.genres', 'genre')
+            ->addSelect('genre')
             ->innerJoin('book.authors', 'author')
             ->addSelect('author')
         ;
@@ -69,7 +70,6 @@ class BookRepository extends ServiceEntityRepository
 
         if ($search->criteria->genre !== null) {
             $qb = $qb
-                ->innerJoin('book.genres', 'genre')
                 ->andWhere($qb->expr()->like('genre.name', ':genre'))
                 ->setParameter('genre', "%{$search->criteria->genre}%")
             ;

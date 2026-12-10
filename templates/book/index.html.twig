@@ -20,10 +20,16 @@
                 Sort by:
                 {% for column in enum('App\\Search\\Book\\BookSortableColumn').cases %}
                     {% set isActive = book_sortable.sort?.value == column.value %}
-                    {% set nextDir  = isActive and book_sortable.direction == enum('\SortDirection').Ascending ? 'desc' : 'asc' %}
+                    {% set nextDir = 'asc' %}
+                    {% set labelDir = '↑' %}
 
-                    <a href="{{ path('app_book_index', app.request.query.all|merge({sort: column.value, direction: nextDir})) }}">
-                        {{ column.label }}{% if isActive %} {{ book_sortable.direction == enum('\SortDirection').Ascending ? '↑' : '↓' }}{% endif %}
+                    {% if isActive and book_sortable.direction == enum('\SortDirection').Ascending %}
+                        {% set nextDir  = 'desc' %}
+                        {% set labelDir = '↓' %}
+                    {% endif %}
+
+                    <a href="{{ path(app.current_route, app.request.query.all|merge({sort: column.value, direction: nextDir})) }}">
+                        {{ column.label }}{% if isActive %} {{ labelDir }}{% endif %}
                     </a>
                 {% endfor %}
             </div>
