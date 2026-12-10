@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Form\BookSearchType;
 use App\Repository\BookRepository;
 use App\Search\Book\BookSearch;
 use App\Search\Book\BookSearchCriteria;
@@ -31,7 +30,7 @@ final class BookController extends AbstractController
     ): Response {
         $bookSearchCriteria = new BookSearchCriteria();
 
-        $form = $this->createForm(BookSearchType::class, $bookSearchCriteria);
+        $form = $this->createForm(BookSearchCriteria::class, $bookSearchCriteria);
         $form->handleRequest($request);
 
         $bookSearch = new BookSearch($bookSearchCriteria, $bookSearchSortable);
