@@ -63,10 +63,12 @@ final class LoanFactory extends PersistentObjectFactory
                         $loan->getLoanDate()->format('c'),
                         $loan->getDueDate()->format('c'),
                     )));
+                    $loan->getBook()->setAvailable(true);
 
                     return;
                 }
 
+                $loan->getBook()->setAvailable(false);
                 $loan->setReturnDate(null);
 
                 if ($loan->getStatus() === LoanStatus::Overdue) {
