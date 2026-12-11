@@ -29,6 +29,14 @@ class LoanRepository extends ServiceEntityRepository
         return $qb->getQuery()->getOneOrNullResult();
     }
 
+    /**
+     * @return list<Loan>
+     */
+    public function listAll(): array
+    {
+        return $this->findAll();
+    }
+
 //    /**
 //     * @return Loan[] Returns an array of Loan objects
 //     */
