@@ -1,5 +1,8 @@
 # yaml-language-server: $schema=../schema.json
 security:
+    access_decision_manager:
+        strategy: 'unanimous'
+
     role_hierarchy:
         # Base role for any user
         ROLE_USER: ~
