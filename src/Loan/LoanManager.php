@@ -16,7 +16,7 @@ use RuntimeException;
 
 final class LoanManager
 {
-    private const string DEFAULT_DURATION = 'P14D'; // 14 days
+    public const string DEFAULT_DURATION = 'P14D'; // 14 days
 
     public function __construct(
         private EntityManagerInterface $em,

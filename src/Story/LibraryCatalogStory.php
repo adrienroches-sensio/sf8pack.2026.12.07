@@ -6,6 +6,7 @@ use App\Entity\Genre;
 use App\Factory\AuthorFactory;
 use App\Factory\BookFactory;
 use App\Factory\GenreFactory;
+use App\Factory\LoanFactory;
 use App\Factory\UserFactory;
 use DateTimeImmutable;
 use Zenstruck\Foundry\Attribute\AsFixture;
@@ -66,6 +67,16 @@ final class LibraryCatalogStory extends Story
 
             return $bookData;
         });
+
+        LoanFactory::new()
+            ->many(floor(count($booksData) / 2))
+            ->create(static function (): array {
+                return [
+                    'book' => BookFactory::random(),
+                    'user' => UserFactory::random(),
+                ];
+            })
+        ;
 
         UserFactory::createMany(10);
         GenreFactory::createMany(15);

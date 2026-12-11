@@ -3,7 +3,10 @@
 namespace App\Factory;
 
 use App\Entity\Loan;
+use App\Loan\LoanManager;
 use App\Loan\LoanStatus;
+use DateInterval;
+use DateTimeImmutable;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -34,13 +37,14 @@ final class LoanFactory extends PersistentObjectFactory
     #[\Override]
     protected function defaults(): array|callable
     {
+        $loanDate = \DateTimeImmutable::createFromMutable(self::faker()->dateTimeThisDecade(max: '-1 day'));
+
         return [
-            'book' => BookFactory::new(),
-            'dueDate' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
-            'loanDate' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
-            'returnDate' => self::faker()->optional()->passthrough(\DateTimeImmutable::createFromMutable(self::faker()->dateTime())),
+            'book' => BookFactory::random(),
             'status' => self::faker()->randomElement(LoanStatus::cases()),
-            'user' => UserFactory::new(),
+            'loanDate' => $loanDate,
+            'dueDate' => $loanDate->add(new DateInterval(LoanManager::DEFAULT_DURATION)),
+            'user' => UserFactory::random(),
         ];
     }
 
@@ -51,7 +55,41 @@ final class LoanFactory extends PersistentObjectFactory
     protected function initialize(): static
     {
         return $this
-            // ->afterInstantiate(function(Loan $loan): void {})
+            ->afterInstantiate(function(Loan $loan): void {
+                $today = new DateTimeImmutable('today');
+
+                if ($loan->getStatus() === LoanStatus::Returned) {
+                    $loan->setReturnDate(DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween(
+                        $loan->getLoanDate()->format('c'),
+                        $loan->getDueDate()->format('c'),
+                    )));
+
+                    return;
+                }
+
+                $loan->setReturnDate(null);
+
+                if ($loan->getStatus() === LoanStatus::Overdue) {
+                    $dueMax = $today->modify('-1 day');
+                    $due = self::faker()->dateTimeBetween(
+                        $dueMax->modify('-30 days')->format('c'),
+                        $dueMax->format('c'),
+                    );
+                } else {
+                    $dueMin = $today->modify('+1 day');
+                    $due = self::faker()->dateTimeBetween(
+                        $dueMin->format('c'),
+                        $dueMin->modify('+30 days')->format('c'),
+                    );
+                }
+                $loan->setDueDate(DateTimeImmutable::createFromMutable($due));
+
+                $loan->setLoanDate($loan->getDueDate()->sub(new DateInterval(LoanManager::DEFAULT_DURATION)));
+
+                if ($loan->getLoanDate() < $today && $loan->getDueDate() > $today) {
+                    $loan->setStatus(LoanStatus::Active);
+                }
+            })
         ;
     }
 }
