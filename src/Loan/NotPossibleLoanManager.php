@@ -8,7 +8,9 @@ use App\Entity\Book;
 use App\Entity\Loan;
 use App\Entity\User;
 use Exception;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
+#[AsAlias(id: LoanManagerInterface::class)]
 final class NotPossibleLoanManager implements LoanManagerInterface
 {
     public function createLoan(User $user, Book $book): Loan
