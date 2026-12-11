@@ -16,7 +16,7 @@ use LogicException;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use RuntimeException;
 
-final class LoanManager
+final class LoanManager implements LoanManagerInterface
 {
     public const string DEFAULT_DURATION = 'P14D'; // 14 days
 

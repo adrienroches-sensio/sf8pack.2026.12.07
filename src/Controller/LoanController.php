@@ -8,16 +8,14 @@ use App\Book\Security\BookPermission;
 use App\Entity\Book;
 use App\Entity\Loan;
 use App\Entity\User;
-use App\Loan\LoanManager;
+use App\Loan\LoanManagerInterface;
 use App\Repository\LoanRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use function func_get_args;
 
 #[IsGranted('IS_AUTHENTICATED')]
 class LoanController extends AbstractController
@@ -45,7 +43,7 @@ class LoanController extends AbstractController
         ],
         methods: ['POST'],
     )]
-    public function new(LoanManager $loanManager, #[CurrentUser] User $user, Book $book): Response
+    public function new(LoanManagerInterface $loanManager, #[CurrentUser] User $user, Book $book): Response
     {
         $loanManager->createLoan($user, $book);
 
@@ -61,7 +59,7 @@ class LoanController extends AbstractController
         ],
         methods: ['POST']
     )]
-    public function return(Loan $loan, LoanManager $manager): Response
+    public function return(Loan $loan, LoanManagerInterface $manager): Response
     {
         if ($loan->getUser() !== $this->getUser()) {
             throw $this->createAccessDeniedException('You can only return your own loans.');
